@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Борг України на душу населення</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0b1020;
+        --panel: rgba(255, 255, 255, 0.06);
+        --text: #f6f8ff;
+        --muted: #a8b2d1;
+        --accent: #5da8ff;
+        --accent-2: #6ef3c5;
+        --shadow: 0 16px 60px rgba(0, 0, 0, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: radial-gradient(circle at 20% 10%, #15213f, var(--bg) 50%);
+        color: var(--text);
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .card {
+        width: min(960px, 100%);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 24px;
+        padding: clamp(20px, 4vw, 42px);
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+        backdrop-filter: blur(8px);
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+      }
+
+      #confettiCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      h1 {
+        margin: 0;
+        text-align: center;
+        font-size: clamp(1.7rem, 4vw, 2.8rem);
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle {
+        margin: 12px auto 0;
+        text-align: center;
+        color: var(--muted);
+        max-width: 620px;
+      }
+
+      .tiny-note {
+        margin-top: 8px;
+        text-align: center;
+        color: #97a3c8;
+        font-size: 0.78rem;
+      }
+
+      .amount {
+        margin-top: 26px;
+        text-align: center;
+      }
+
+      .amount-value {
+        display: inline-block;
+        font-size: clamp(2.8rem, 11vw, 6rem);
+        line-height: 1;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        transition: transform 220ms ease, color 220ms ease;
+        position: relative;
+      }
+
+      .amount-value:hover {
+        transform: translateY(-2px) scale(1.02);
+        color: var(--accent-2);
+      }
+
+      .amount-label {
+        margin-top: 8px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .year-controls {
+        margin-top: 30px;
+        background: var(--panel);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 16px;
+        padding: 14px;
+      }
+
+      .year-label {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        font-weight: 700;
+      }
+
+      .year-note {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      input[type='range'] {
+        width: 100%;
+        margin-top: 12px;
+        accent-color: var(--accent);
+      }
+
+      .salary-impact {
+        margin-top: 18px;
+        padding: 14px;
+        background: rgba(93, 168, 255, 0.08);
+        border: 1px solid rgba(93, 168, 255, 0.35);
+        border-radius: 14px;
+      }
+
+      .salary-impact-title {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .salary-impact-main {
+        margin-top: 10px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .salary-meme {
+        width: 74px;
+        height: 54px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        opacity: 0.9;
+        flex-shrink: 0;
+      }
+
+      .salary-impact-value {
+        font-size: clamp(1.4rem, 4vw, 2rem);
+        font-weight: 800;
+      }
+
+      .salary-impact-note {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .stats {
+        margin-top: 20px;
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(3, minmax(140px, 1fr));
+      }
+
+      .stat {
+        background: var(--panel);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 16px;
+        padding: 14px;
+      }
+
+      .stat-label {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .stat-value {
+        margin-top: 6px;
+        font-size: 1.3rem;
+        font-weight: 700;
+      }
+
+      .source {
+        margin-top: 24px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .source a {
+        color: #b9deff;
+      }
+
+      @media (max-width: 760px) {
+        .stats {
+          grid-template-columns: 1fr;
+        }
+
+        .salary-impact-main {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <canvas id="confettiCanvas"></canvas>
+      <h1>Скільки винен кожен українець?</h1>
+      <p class="subtitle">Державний зовнішній борг України, поділений на кожного жителя</p>
+
+      <section class="amount" id="amountBlock">
+        <div class="amount-value" id="amount">$0</div>
+        <div class="amount-label">на одну людину</div>
+      </section>
+      <section class="year-controls">
+        <div class="year-label">
+          <span>Рік: <span id="yearValue">2026</span></span>
+          <span id="populationRule">Населення: 30 млн</span>
+        </div>
+        <div class="year-note" id="dateNote">Борг на 28.02.2026</div>
+        <input id="yearSlider" type="range" min="2010" max="2026" step="1" value="2026" />
+      </section>
+
+      <section class="salary-impact">
+        <p class="salary-impact-title">Скільки середніх зарплат треба віддати, щоб покрити борг на людину</p>
+        <div class="salary-impact-main">
+          <img class="salary-meme" src="https://media1.tenor.com/m/-1phYTnql_kAAAAd/xrd-exrd.gif" alt="Мемна реакція на боргове навантаження" loading="lazy" />
+          <div>
+            <div class="salary-impact-value" id="salaryImpact">—</div>
+            <div class="salary-impact-note" id="salaryImpactNote">Посуньте повзунок: перерахунок за обраний рік.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats">
+        <article class="stat">
+          <div class="stat-label">Загальний зовнішній борг</div>
+          <div class="stat-value" id="totalDebt">$165.2B</div>
+        </article>
+        <article class="stat">
+          <div class="stat-label">Населення (за умовою)</div>
+          <div class="stat-value" id="population">30 млн</div>
+        </article>
+        <article class="stat">
+          <div class="stat-label">Середня зарплата / міс (USD)</div>
+          <div class="stat-value" id="salaryValue">$653</div>
+        </article>
+      </section>
+
+      <footer class="source">
+        Джерело боргу: Міністерство фінансів України —
+        <a href="https://index.minfin.com.ua/finance/debtgov/foreign/" target="_blank" rel="noopener noreferrer"
+          >index.minfin.com.ua/finance/debtgov/foreign/</a
+        >
+        <br />
+        Джерело середньої зарплати (USD):
+        <a href="https://index.minfin.com.ua/labour/salary/average/usd/" target="_blank" rel="noopener noreferrer"
+          >index.minfin.com.ua/labour/salary/average/usd/</a
+        >
+        <br />
+        <p class="tiny-note">* без урахування нового кредиту на $90 млрд, який, схоже, нам схвалять.</p>
+      </footer>
+    </main>
+
+    <script>
+      const debtByYearUsd = {
+        2010: { debt: 34760000000, date: "31.12.2010" },
+        2011: { debt: 37475000000, date: "31.12.2011" },
+        2012: { debt: 38659000000, date: "31.12.2012" },
+        2013: { debt: 37536000000, date: "31.12.2013" },
+        2014: { debt: 38792000000, date: "31.12.2014" },
+        2015: { debt: 43445000000, date: "31.12.2015" },
+        2016: { debt: 45605000000, date: "31.12.2016" },
+        2017: { debt: 48989000000, date: "31.12.2017" },
+        2018: { debt: 50462000000, date: "31.12.2018" },
+        2019: { debt: 48941000000, date: "31.12.2019" },
+        2020: { debt: 53721000000, date: "31.12.2020" },
+        2021: { debt: 57197000000, date: "31.12.2021" },
+        2022: { debt: 71399000000, date: "31.12.2022" },
+        2023: { debt: 101705000000, date: "31.12.2023" },
+        2024: { debt: 120090000000, date: "31.12.2024" },
+        2025: { debt: 165406000000, date: "31.12.2025" },
+        2026: { debt: 165221000000, date: "28.02.2026" }
+      };
+
+      const avgSalaryUsdByYear = {
+        2010: 239.5,
+        2011: 289.3,
+        2012: 340.7,
+        2013: 375.3,
+        2014: 393.8,
+        2015: 213.8,
+        2016: 173.4,
+        2017: 221.5,
+        2018: 275.3,
+        2019: 332.3,
+        2020: 430.5,
+        2021: 437.6,
+        2022: 506.4,
+        2025: 549.7,
+        2026: 652.9
+      };
+
+      const amountEl = document.getElementById("amount");
+      const populationEl = document.getElementById("population");
+      const totalDebtEl = document.getElementById("totalDebt");
+      const yearSlider = document.getElementById("yearSlider");
+      const yearValueEl = document.getElementById("yearValue");
+      const dateNoteEl = document.getElementById("dateNote");
+      const populationRuleEl = document.getElementById("populationRule");
+      const salaryImpactEl = document.getElementById("salaryImpact");
+      const salaryImpactNoteEl = document.getElementById("salaryImpactNote");
+      const salaryValueEl = document.getElementById("salaryValue");
+      const amountBlockEl = document.getElementById("amountBlock");
+
+      function getPopulationByYear(year) {
+        if (year < 2014) return 45_000_000;
+        if (year <= 2022) return 40_000_000;
+        return 30_000_000;
+      }
+
+      function formatUsd(value) {
+        return `$${Math.round(value).toLocaleString("en-US")}`;
+      }
+
+      function formatSalary(value) {
+        return `$${Math.round(value).toLocaleString("en-US")}`;
+      }
+
+      function formatBillionUsd(value) {
+        return `$${(value / 1e9).toFixed(1)}B`;
+      }
+
+      function animateCount(target) {
+        const duration = 1200;
+        const start = performance.now();
+
+        function frame(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = target * eased;
+
+          amountEl.textContent = formatUsd(current);
+          if (progress < 1) requestAnimationFrame(frame);
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      function renderSalaryImpact(year, debtPerPersonUsd) {
+        const salary = avgSalaryUsdByYear[year];
+
+        if (!salary) {
+          salaryImpactEl.textContent = "н/д";
+          salaryImpactNoteEl.textContent =
+            "Для цього року немає річного значення середньої зарплати (USD) у джерелі Minfin — тож порахуйте самі, скільки заробляли.";
+          salaryValueEl.textContent = "н/д";
+          return;
+        }
+
+        const salariesToPay = debtPerPersonUsd / salary;
+        salaryImpactEl.textContent = `${salariesToPay.toFixed(1)} середніх зарплат`;
+        salaryImpactNoteEl.textContent = `За середньої зарплати ${formatSalary(salary)} на місяць (${year}).`;
+        salaryValueEl.textContent = formatSalary(salary);
+      }
+
+      function render(year) {
+        const yearData = debtByYearUsd[year];
+        const population = getPopulationByYear(year);
+        const debtPerPersonUsd = yearData.debt / population;
+
+        animateCount(debtPerPersonUsd);
+
+
+        yearValueEl.textContent = String(year);
+        dateNoteEl.textContent = `Борг на ${yearData.date}`;
+        totalDebtEl.textContent = formatBillionUsd(yearData.debt);
+        populationEl.textContent = `${population / 1_000_000} млн`;
+        populationRuleEl.textContent = `Населення: ${population / 1_000_000} млн`;
+
+        renderSalaryImpact(year, debtPerPersonUsd);
+      }
+
+      function launchConfetti() {
+        const canvas = document.getElementById("confettiCanvas");
+        const ctx = canvas.getContext("2d");
+        const rect = canvas.getBoundingClientRect();
+
+        canvas.width = rect.width * window.devicePixelRatio;
+        canvas.height = rect.height * window.devicePixelRatio;
+        ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+        const colors = ["#5da8ff", "#6ef3c5", "#ff7b9c", "#ffd166", "#c792ff"];
+        const particles = Array.from({ length: 70 }, () => ({
+          x: rect.width / 2,
+          y: rect.height * 0.28,
+          vx: (Math.random() - 0.5) * 8,
+          vy: -Math.random() * 6 - 2,
+          size: Math.random() * 5 + 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: Math.random() * 40 + 40
+        }));
+
+        function step() {
+          ctx.clearRect(0, 0, rect.width, rect.height);
+          let alive = 0;
+
+          for (const p of particles) {
+            if (p.life <= 0) continue;
+            alive += 1;
+            p.life -= 1;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.12;
+
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size);
+          }
+
+          if (alive > 0) {
+            requestAnimationFrame(step);
+          } else {
+            ctx.clearRect(0, 0, rect.width, rect.height);
+          }
+        }
+
+        step();
+      }
+
+      let hoverCooldown = false;
+      amountBlockEl.addEventListener("mouseenter", () => {
+        if (hoverCooldown) return;
+        hoverCooldown = true;
+        launchConfetti();
+        setTimeout(() => {
+          hoverCooldown = false;
+        }, 1400);
+      });
+
+      yearSlider.addEventListener("input", (event) => {
+        render(Number(event.target.value));
+      });
+
+      render(Number(yearSlider.value));
+    </script>
+  </body>
+</html>
